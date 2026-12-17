@@ -1,0 +1,9 @@
+{
+  "note": "Rough production sizes for the demo. LockStep reads this file if it exists; otherwise it asks.",
+  "database": "SQL Server",
+  "tables": {
+    "Customers": { "rows": 250000 },
+    "Orders": { "rows": 40000000 }
+  },
+  "deploy": "rolling: old and new app versions run side by side for a few minutes"
+}
