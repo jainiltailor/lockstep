@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+.vscode/
+.idea/
+.vs/
+.claude/settings.local.json
+
+# .NET build output (demo app)
+bin/
+obj/
+
+# Reports written while trying the skill out
+lockstep-report/
