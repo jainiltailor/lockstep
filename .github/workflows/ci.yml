@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Python ${{ matrix.python }} on ${{ matrix.system }}
+    runs-on: ${{ matrix.system }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Newer Ubuntu images do not offer Python 3.9, the oldest we support.
+          - { system: ubuntu-24.04, python: "3.9" }
+          - { system: ubuntu-latest, python: "3.13" }
+          - { system: windows-latest, python: "3.13" }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Run the tests
+        run: python -m unittest -v
+
+      - name: Check PROMPT.md is up to date
+        run: python tools/build_prompt.py --check
+
+      - name: Scan the example and draw its card
+        shell: bash
+        run: |
+          python lockstep.py scan docs/example
+          python lockstep.py scan docs/example --json > "$RUNNER_TEMP/scan.json"
+          python lockstep.py card "$RUNNER_TEMP/scan.json" -o "$RUNNER_TEMP/card.svg"
