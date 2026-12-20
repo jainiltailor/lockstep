@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/jainiltailor/lockstep/actions/workflows/ci.yml/badge.svg)](https://github.com/jainiltailor/lockstep/actions/workflows/ci.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
+[![Security: B — Skills Directory](https://www.skillsdirectory.com/api/skills/jainiltailor-lockstep/badge)](https://www.skillsdirectory.com/skills/jainiltailor-lockstep)
 
 See what your database migration will lock before it runs.
 
