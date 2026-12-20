@@ -13,3 +13,6 @@ obj/
 
 # Reports written while trying the skill out
 lockstep-report/
+
+# Skill ZIP built for releases
+dist/
