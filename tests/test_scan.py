@@ -150,6 +150,11 @@ class CSharpTests(unittest.TestCase):
         self.assertEqual((dropped["rule"], dropped["effects"]), ("LS08", [OLD, LOSS]))
         self.assertTrue(any("rename" in note for note in dropped["notes"]))
 
+    def test_unrelated_drop_and_add_is_not_called_a_rename(self):
+        result = self.cs('''migrationBuilder.DropColumn(name: "LegacyCode", table: "T");
+            migrationBuilder.AddColumn<string>(name: "Region", table: "T", nullable: true);''')
+        self.assertFalse(any("rename" in note for note in steps(result)[0]["notes"]))
+
     def test_foreign_key_on_an_existing_table(self):
         s = only(self.cs('''migrationBuilder.AddForeignKey(name: "FK", table: "T", column: "U",
             principalTable: "Users", principalColumn: "Id");'''))
