@@ -4,6 +4,7 @@
     python lockstep.py scan [paths]      what each migration step locks, breaks or loses
     python lockstep.py scan Migrations --sizes table-sizes.json --edition standard
     python lockstep.py scan Migrations --last 1 --fail-on risky    for CI
+    python lockstep.py card [scan.json] [-o card.svg]               draw the lock timeline card
 
 Run `python lockstep.py scan --help` for every option. `scan` only reads files: nothing
 is built, run or sent anywhere.
@@ -19,6 +20,7 @@ sys.path.insert(0, str(ROOT / "skills" / "lockstep" / "scripts"))
 
 COMMANDS = {
     "scan": "what each migration step locks, breaks or loses",
+    "card": "draw the lock timeline card from a scan saved with --json",
 }
 
 
@@ -39,6 +41,10 @@ def main(argv=None):
         import scan
 
         return scan.main(rest)
+    if command == "card":
+        import render_card
+
+        return render_card.main(rest)
     print(f"Unknown command: {command}\n\n{usage()}", file=sys.stderr)
     return 1
 
