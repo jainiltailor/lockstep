@@ -1,0 +1,9 @@
+{
+  "note": "Sizes for the made-up README example.",
+  "database": "SQL Server",
+  "edition": "standard",
+  "tables": {
+    "Invoices": { "rows": 12000000 }
+  },
+  "deploy": "rolling: two app versions overlap for a few minutes"
+}
