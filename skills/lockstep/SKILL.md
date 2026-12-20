@@ -137,7 +137,19 @@ List every step in the table, safe ones too, so the user sees the whole migratio
 riskiest step first in "What happens". If every step is SAFE, say so in the verdict and keep
 the rest short.
 
-End by saying the report is in `lockstep-report/report.md`, and that you can write a safer
+Then draw the lock timeline card from the saved scan:
+
+```bash
+python SKILL_DIR/scripts/render_card.py lockstep-report/scan.json -o lockstep-report/card.svg
+```
+
+Add `--migration <id>` if the scan holds several migrations and the card should show one
+other than the newest risky one. If you dropped or changed a finding in step 4, edit
+`lockstep-report/scan.json` to match before drawing, so the card agrees with the report.
+If Python is not available, skip the card and say so.
+
+End by saying the report is in `lockstep-report/report.md` and the card in
+`lockstep-report/card.svg` (it opens in any browser), and that you can write a safer
 version of the migration if they ask (step 6).
 
 ## Step 6: Write a safer migration (only when asked)

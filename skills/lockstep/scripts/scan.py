@@ -739,14 +739,25 @@ def scan_cs(path, display, ctx):
         steps.extend(found)
 
     for d_table, d_col, d_step in drops:
-        for a_table, a_col, a_type, _ in adds:
-            if a_table.lower() == d_table.lower() and a_col.lower() != d_col.lower():
-                d_step["notes"].append(f"Dropped with {a_col} added in the same migration: if this "
-                                       f"was meant as a rename, the data in {d_col} is lost.")
+        matches = [a_col for a_table, a_col, _, _ in adds
+                   if a_table.lower() == d_table.lower() and looks_renamed(d_col, a_col)]
+        if matches:
+            d_step["notes"].append(f"Dropped while {matches[0]} is added in the same migration: if "
+                                   f"this was meant as a rename, the data in {d_col} is lost.")
     if timeout:
         for item in steps:
             item["notes"].append("SET LOCK_TIMEOUT is used, so a long wait fails instead of blocking.")
     return steps, migration
+
+
+def looks_renamed(old, new):
+    """True when two column names look like the same column renamed, e.g. Addr and Address."""
+    from difflib import SequenceMatcher
+
+    a, b = old.lower(), new.lower()
+    if a == b:
+        return False
+    return a in b or b in a or SequenceMatcher(None, a, b).ratio() >= 0.7
 
 
 # ---------------------------------------------------------------- files

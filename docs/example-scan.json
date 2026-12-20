@@ -1,0 +1,145 @@
+{
+  "migrations": [
+    {
+      "id": "20270115093000_AddInvoiceSearch",
+      "file": "docs/example/20270115093000_AddInvoiceSearch.cs",
+      "steps": [
+        {
+          "file": "docs/example/20270115093000_AddInvoiceSearch.cs",
+          "line": 13,
+          "migration": "20270115093000_AddInvoiceSearch",
+          "call": "AddColumn",
+          "target": "Invoices.SearchText",
+          "rule": "LS12",
+          "title": "Nullable column added",
+          "effects": [
+            "SAFE"
+          ],
+          "time": "milliseconds, plus any wait for locks",
+          "notes": [
+            "Metadata only."
+          ],
+          "ask": null
+        },
+        {
+          "file": "docs/example/20270115093000_AddInvoiceSearch.cs",
+          "line": 20,
+          "migration": "20270115093000_AddInvoiceSearch",
+          "call": "RenameColumn",
+          "target": "Invoices.Ref -> CustomerRef",
+          "rule": "LS02",
+          "title": "Rename",
+          "effects": [
+            "BREAKS OLD CODE"
+          ],
+          "time": "milliseconds, plus any wait for locks",
+          "notes": [
+            "The old app version still uses the old name until it is replaced.",
+            "Views, procedures and reports that use the old name break too."
+          ],
+          "ask": null
+        },
+        {
+          "file": "docs/example/20270115093000_AddInvoiceSearch.cs",
+          "line": 25,
+          "migration": "20270115093000_AddInvoiceSearch",
+          "call": "CreateIndex IX_Invoices_CustomerRef",
+          "target": "Invoices",
+          "rule": "LS01",
+          "title": "Index built offline",
+          "effects": [
+            "BLOCKS WRITES"
+          ],
+          "time": "minutes, sometimes much longer (12,000,000 rows)",
+          "notes": [
+            "Standard edition cannot build indexes online: run it at a quiet time."
+          ],
+          "ask": null
+        },
+        {
+          "file": "docs/example/20270115093000_AddInvoiceSearch.cs",
+          "line": 30,
+          "migration": "20270115093000_AddInvoiceSearch",
+          "call": "AlterColumn",
+          "target": "Invoices.Notes",
+          "rule": "LS03",
+          "title": "Column made shorter or changed",
+          "effects": [
+            "BLOCKS READS AND WRITES",
+            "CAN FAIL"
+          ],
+          "time": "minutes, sometimes much longer (12,000,000 rows)",
+          "notes": [
+            "nvarchar(max) to nvarchar(500): every row is checked.",
+            "Fails if any value is too long."
+          ],
+          "ask": null
+        },
+        {
+          "file": "docs/example/20270115093000_AddInvoiceSearch.cs",
+          "line": 40,
+          "migration": "20270115093000_AddInvoiceSearch",
+          "call": "AddColumn",
+          "target": "Invoices.Region",
+          "rule": "LS05",
+          "title": "NOT NULL column with a default",
+          "effects": [
+            "BLOCKS READS AND WRITES"
+          ],
+          "time": "minutes, sometimes much longer (12,000,000 rows)",
+          "notes": [
+            "On standard edition the default is written into every row."
+          ],
+          "ask": null
+        },
+        {
+          "file": "docs/example/20270115093000_AddInvoiceSearch.cs",
+          "line": 48,
+          "migration": "20270115093000_AddInvoiceSearch",
+          "call": "DropColumn",
+          "target": "Invoices.LegacyCode",
+          "rule": "LS08",
+          "title": "Drop",
+          "effects": [
+            "BREAKS OLD CODE",
+            "LOSES DATA"
+          ],
+          "time": "milliseconds, plus any wait for locks",
+          "notes": [
+            "Only safe once no running code uses it. Keep a backup."
+          ],
+          "ask": null
+        },
+        {
+          "file": "docs/example/20270115093000_AddInvoiceSearch.cs",
+          "line": 52,
+          "migration": "20270115093000_AddInvoiceSearch",
+          "call": "Sql: UPDATE",
+          "target": "Invoices",
+          "rule": "LS10",
+          "title": "Large update or delete",
+          "effects": [
+            "BLOCKS READS AND WRITES"
+          ],
+          "time": "minutes, sometimes much longer (12,000,000 rows)",
+          "notes": [
+            "Row locks escalate to a table lock after about 5,000 rows.",
+            "No WHERE clause: every row is touched.",
+            "Runs in the same transaction as a schema change, so that change's lock is held until this finishes (LS11)."
+          ],
+          "ask": null
+        }
+      ],
+      "risky": 6
+    }
+  ],
+  "total_steps": 7,
+  "risky_steps": 6,
+  "context": {
+    "sizes_from": "docs/example/table-sizes.json",
+    "edition": "standard",
+    "rolling_deploy": true
+  },
+  "skipped": [],
+  "questions": []
+}
